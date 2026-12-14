@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis · Tesla authorization</title>
+<style>
+  body{font-family:system-ui,-apple-system,sans-serif;background:#0f1115;color:#e6e6e6;display:grid;place-items:center;min-height:100vh;margin:0}
+  main{max-width:640px;padding:32px;border-radius:24px;background:#1a1d24}
+  code{display:block;word-break:break-all;background:#0f1115;padding:16px;border-radius:12px;margin:16px 0;font-size:14px}
+  button{background:#8ab4f8;color:#0f1115;border:0;border-radius:20px;padding:10px 20px;font-weight:600;cursor:pointer}
+  .err{color:#f28b82}
+</style>
+</head>
+<body>
+<main>
+  <h1>Jarvis ↔ Tesla</h1>
+  <p id="msg">Reading authorization code…</p>
+  <code id="url" hidden></code>
+  <button id="copy" hidden>Copy full URL</button>
+</main>
+<script>
+  const p = new URLSearchParams(location.search);
+  const msg = document.getElementById("msg"), box = document.getElementById("url"), btn = document.getElementById("copy");
+  if (p.get("code")) {
+    msg.textContent = "Authorized. Copy this URL and send it to your Jarvis agent within a few minutes:";
+    box.textContent = location.href; box.hidden = false; btn.hidden = false;
+    btn.onclick = () => navigator.clipboard.writeText(location.href).then(() => (btn.textContent = "Copied ✓"));
+  } else if (p.get("error")) {
+    msg.className = "err"; msg.textContent = "Tesla returned an error: " + p.get("error") + " " + (p.get("error_description") || "");
+  } else {
+    msg.textContent = "This page hosts the Jarvis Tesla Fleet API public key and OAuth callback.";
+  }
+</script>
+</body>
+</html>
